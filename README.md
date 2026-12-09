@@ -11,6 +11,7 @@
 | <img src="screenshots/komugi.jpg" width="220"> | **[こむぎ堂](https://sakamoto241.github.io/game/komugi.html)** | パンを焼いて売って、屋台から町いちばんのパン屋を目指す放置ゲーム |
 | <img src="screenshots/island.jpg" width="220"> | **[こもれび島ぐらし](https://sakamoto241.github.io/game/island.html)** | 本物の時間と季節で動く、どうぶつたちとの島ぐらしゲーム |
 | <img src="screenshots/powa.jpg" width="220"> | **[ぽわぽわ探検隊](https://sakamoto241.github.io/game/powa.html)** | コンパスで探索して、属性バトルでぽわもんを捕まえて育てる絵本風モンスター収集RPG |
+| <img src="screenshots/sukui.jpg" width="220"> | **[夜店すくい](https://sakamoto241.github.io/game/sukui.html)** | ポイが破れる前に金魚をすくってお椀へ。夏祭りの夜の金魚すくいゲーム |
 | <img src="screenshots/fishing.jpg" width="220"> | **[潮騒フィッシング](https://sakamoto241.github.io/game/fishing.html)** | 防波堤から投げて、合わせて、やりとりする。リアルな手ごたえの釣りゲーム |
 | <img src="screenshots/yumi.jpg" width="220"> | **[月下の忍](https://sakamoto241.github.io/game/yumi.html)** | 止まると手裏剣を投げる、和風の妖怪退治ローグライク |
 
@@ -29,12 +30,14 @@ index.html      ゲーム一覧ページ
 komugi.html     こむぎ堂
 island.html     こもれび島ぐらし
 powa.html       ぽわぽわ探検隊
+sukui.html      夜店すくい
 fishing.html    潮騒フィッシング
 yumi.html       月下の忍
 goi.html        熟語ダンジョン
 spi.html        公式スロット
 tenp.html       点Pを捕まえろ
 screenshots/    一覧と README 用のスクリーンショット
+assets/sukui/   夜店すくいの画像
 ```
 
 どのゲームも HTML ファイル1つで完結しています。ダウンロードしてブラウザで開くだけでも遊べます。
