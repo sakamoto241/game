@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>夜店すくい</title>
+<meta name="description" content="ポイが破れる前に金魚をすくってお椀へ。夏祭りの夜の金魚すくいゲーム">
+<meta property="og:title" content="夜店すくい">
+<meta property="og:description" content="ポイが破れる前に金魚をすくってお椀へ。夏祭りの夜の金魚すくいゲーム">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sakamoto241.github.io/game/sukui.html">
+<meta property="og:image" content="https://sakamoto241.github.io/game/assets/sukui/title.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+  :root {
+    --night: #120E1E;
+    --ground: #231B19;
+    --text: #FFF7EC;
+    --muted: #D9CBB8;
+    --panel: rgba(24, 17, 30, .82);
+    --line: rgba(255, 220, 170, .28);
+    --lantern: #FF8A3D;
+    --lantern-deep: #D9481F;
+    --gold: #FFC84A;
+    --good: #6FD38C;
+    --warn: #FFC84A;
+    --bad: #FF6B5B;
+    --title: "Yusei Magic", "Zen Maru Gothic", system-ui, sans-serif;
+    --body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--body);
+    font-weight: 700;
+    overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+  /* ---------- タイトル ---------- */
+  #title {
+    position: fixed; inset: 0;
+    background: var(--night) url("assets/sukui/title.webp") center / cover no-repeat;
+    display: grid; place-items: center;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  #title::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10,6,20,.15) 0%, rgba(10,6,20,.35) 45%, rgba(10,6,20,.85) 100%);
+  }
+  .title-card { position: relative; width: min(560px, 100%); display: grid; gap: 18px; justify-items: center; text-align: center; }
+  .logo {
+    margin: 0;
+    font-family: var(--title); font-weight: 400;
+    font-size: clamp(56px, 15vw, 104px); line-height: 1;
+    color: #FFF3DA;
+    text-shadow: 0 0 18px rgba(255,140,60,.85), 0 0 42px rgba(255,90,40,.55), 0 4px 0 #8A2A12;
+    letter-spacing: .04em;
+  }
+  .tagline { margin: -6px 0 0; color: var(--text); font-size: clamp(14px, 3.8vw, 17px); text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+  .btn-main {
+    border: 0; border-radius: 999px;
+    padding: 16px 48px;
+    font-size: 20px; font-weight: 900; letter-spacing: .08em;
+    background: linear-gradient(180deg, #FFB062, var(--lantern) 55%, var(--lantern-deep));
+    color: #2A0E04;
+    box-shadow: 0 6px 0 #8A2A12, 0 10px 30px rgba(255,120,40,.45);
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .btn-main:active { transform: translateY(4px); box-shadow: 0 2px 0 #8A2A12, 0 6px 18px rgba(255,120,40,.35); }
+  .btn-sub {
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 10px 22px; background: var(--panel); font-size: 15px;
+  }
+  .howto {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+    text-align: left;
+    display: grid; gap: 12px;
+    backdrop-filter: blur(4px);
+  }
+  .howto ol { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; font-size: 14px; font-weight: 500; line-height: 1.6; }
+  .howto b { color: var(--gold); }
+  .legend { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .legend div { display: grid; justify-items: center; gap: 2px; font-size: 11px; color: var(--muted); }
+  .legend img { height: 46px; width: auto; }
+  .legend strong { color: var(--text); font-size: 13px; }
+  .best { color: var(--muted); font-size: 14px; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .back { color: var(--muted); font-size: 13px; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+
+  /* ---------- ゲーム ---------- */
+  #game { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: none; }
+  .hud {
+    position: absolute; left: 0; right: 0; top: 0;
+    padding: max(10px, env(safe-area-inset-top)) 12px 0;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    pointer-events: none;
+  }
+  .chip {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 6px 12px; display: grid; gap: 2px; min-width: 84px;
+    backdrop-filter: blur(4px);
+  }
+  .chip small { color: var(--muted); font-size: 11px; font-weight: 700; }
+  .chip span { font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .poi-chip { min-width: 150px; }
+  .pois { display: flex; gap: 4px; align-items: center; height: 20px; }
+  .pois i { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid #F4F1EC; background: rgba(255,255,255,.55); display: block; }
+  .pois i.used { opacity: .25; background: transparent; }
+  .bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,.15); overflow: hidden; margin-top: 3px; }
+  .bar b { display: block; height: 100%; width: 100%; background: var(--good); border-radius: inherit; transition: background-color .2s; }
+  .hud-right { display: flex; gap: 8px; align-items: flex-start; pointer-events: auto; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel); font-size: 18px; display: grid; place-items: center; padding: 0;
+  }
+  @media (max-width: 560px) {
+    .hud { padding-left: 8px; padding-right: 8px; gap: 6px; }
+    .hud .row { gap: 5px !important; flex-wrap: nowrap; }
+    .chip { min-width: 0; padding: 5px 9px; border-radius: 12px; }
+    .chip small { font-size: 10px; }
+    .chip span { font-size: 18px; }
+    .poi-chip { min-width: 96px; }
+    .pois i { width: 13px; height: 13px; border-width: 2px; }
+    .pois { height: 16px; }
+    .hud-right { gap: 5px; }
+    .icon-btn { width: 36px; height: 36px; font-size: 16px; }
+  }
+  .hint {
+    position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 16px; font-size: 13px; white-space: nowrap; pointer-events: none;
+    transition: opacity .4s;
+  }
+
+  /* ---------- 結果 ---------- */
+  #result {
+    position: fixed; inset: 0; display: grid; place-items: center; padding: 16px;
+    background: rgba(10, 6, 18, .62); backdrop-filter: blur(3px);
+  }
+  .result-card {
+    width: min(440px, 100%);
+    background: linear-gradient(180deg, rgba(40,26,44,.96), rgba(24,16,30,.96));
+    border: 1px solid var(--line); border-radius: 22px;
+    padding: 24px 20px 20px; display: grid; gap: 14px; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .result-card h2 { margin: 0; font-family: var(--title); font-weight: 400; font-size: 34px; color: #FFF3DA; text-shadow: 0 0 14px rgba(255,140,60,.7); }
+  .rank { color: var(--gold); font-size: 16px; }
+  .score-big { font-size: 54px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .score-big small { font-size: 18px; margin-left: 4px; color: var(--muted); }
+  .catches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .catches div { display: grid; justify-items: center; gap: 2px; font-size: 13px; }
+  .catches img { height: 44px; width: auto; }
+  .catches .none { opacity: .3; }
+  .newbest { color: var(--gold); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<section id="title">
+  <div class="title-card">
+    <h1 class="logo">夜店すくい</h1>
+    <p class="tagline">ポイが破れる前に、金魚をすくってお椀へ。</p>
+    <button class="btn-main" id="startBtn" type="button">すくいはじめる</button>
+    <div class="best" id="bestText"></div>
+    <div class="howto">
+      <ol>
+        <li><b>押しているあいだ</b>ポイが水に入ります。金魚の下へそっと動かしましょう。</li>
+        <li><b>離す</b>と、ポイの上にいる金魚をすくい上げます。</li>
+        <li>すくったら<b>お椀</b>へ運びます（お椀をタップしてもOK）。</li>
+        <li>水中で速く動かしたり、長く浸けたりすると紙が破れます。ポイは3枚、制限時間は90秒です。</li>
+      </ol>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="row">
+      <a class="back" href="./">← ゲーム一覧へ</a>
+    </div>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <canvas id="cv" aria-label="金魚すくいの水槽"></canvas>
+  <div class="hud" id="hud">
+    <div class="row" style="justify-content:flex-start; gap:8px">
+      <div class="chip"><small>とくてん</small><span id="scoreText">0</span></div>
+      <div class="chip"><small>のこり</small><span id="timeText">90</span></div>
+      <div class="chip poi-chip">
+        <small>ポイ</small>
+        <div class="pois" id="poiIcons"><i></i><i></i><i></i></div>
+        <div class="bar"><b id="durBar"></b></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <button class="icon-btn" id="muteBtn" type="button" aria-label="音を切る">🔊</button>
+      <button class="icon-btn" id="quitBtn" type="button" aria-label="やめる">✕</button>
+    </div>
+  </div>
+  <div class="hint" id="hint">押して水に入れる → 離してすくう → お椀へ</div>
+</section>
+
+<section id="result" hidden>
+  <div class="result-card">
+    <h2>おしまい</h2>
+    <div class="rank" id="rankText"></div>
+    <div class="score-big"><span id="finalScore">0</span><small>点</small></div>
+    <div class="newbest" id="newBest" hidden>ベスト更新！</div>
+    <div class="catches" id="catches"></div>
+    <div class="row">
+      <button class="btn-main" id="againBtn" type="button" style="padding:12px 32px;font-size:17px">もう一回</button>
+      <button class="btn-sub" id="toTitleBtn" type="button">タイトルへ</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- 定数 ----------
+  const WORLD_W = 1344, WORLD_H = 756;              // 水槽画像の座標系
+  const WATER = { x0: 150, y0: 125, x1: 1195, y1: 665 }; // 泳げる範囲
+  const BOWL = { x: 1105, y: 570, r: 82 };
+  const POI_R = 74;                                   // 紙の半径（ワールド座標）
+  const GAME_TIME = 90;
+  const POI_COUNT = 3;
+
+  const TYPES = {
+    red:    { name: "和金",   pts: 10,  speed: 55, len: 104, weight: 1.0, scare: 1.0, img: "fish-red.webp" },
+    sarasa: { name: "更紗",   pts: 20,  speed: 52, len: 108, weight: 1.15, scare: 1.1, img: "fish-sarasa.webp" },
+    ryukin: { name: "琉金",   pts: 30,  speed: 42, len: 124, weight: 1.5, scare: 0.9, img: "fish-ryukin.webp" },
+    black:  { name: "黒金魚", pts: 40,  speed: 62, len: 104, weight: 1.2, scare: 1.3, img: "fish-black.webp" },
+    gold:   { name: "金色",   pts: 100, speed: 92, len: 96,  weight: 1.0, scare: 1.8, img: "fish-gold.webp" },
+  };
+  const ORDER = ["red", "sarasa", "ryukin", "black", "gold"];
+
+  // ---------- 保存（使えなくても動く） ----------
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+
+  // ---------- 画像 ----------
+  const IMG = {};
+  function loadImg(key, src) {
+    return new Promise(res => {
+      const im = new Image();
+      im.onload = () => { IMG[key] = im; res(); };
+      im.onerror = () => res();
+      im.src = "assets/sukui/" + src;
+    });
+  }
+  const loading = Promise.all([
+    loadImg("tank", "tank.webp"),
+    loadImg("bowl", "bowl.webp"),
+    loadImg("poi", "poi-frame.webp"),
+    ...ORDER.map(t => loadImg(t, TYPES[t].img)),
+  ]).then(() => {
+    // 影用のシルエットを作る
+    for (const t of ORDER) {
+      const im = IMG[t]; if (!im) continue;
+      const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+      const g = c.getContext("2d");
+      g.drawImage(im, 0, 0);
+      g.globalCompositeOperation = "source-in";
+      g.fillStyle = "#0B2A3C"; g.fillRect(0, 0, c.width, c.height);
+      IMG[t + "_shadow"] = c;
+    }
+  });
+
+  // 図鑑（タイトル）
+  const legend = document.getElementById("legend");
+  for (const t of ORDER) {
+    const d = document.createElement("div");
+    d.innerHTML = `<img src="assets/sukui/${TYPES[t].img}" alt=""><strong></strong><span></span>`;
+    d.querySelector("strong").textContent = TYPES[t].name;
+    d.querySelector("span").textContent = TYPES[t].pts + "点";
+    legend.appendChild(d);
+  }
+
+  // ---------- 音 ----------
+  let actx = null, muted = store.get("sukui_muted", false), noiseBuf = null;
+  function audio() {
+    if (!actx) {
+      try {
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.6, actx.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      } catch { actx = null; }
+    }
+    if (actx && actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function noise(dur, type, freq, vol) {
+    const a = audio(); if (!a || muted) return;
+    const s = a.createBufferSource(); s.buffer = noiseBuf;
+    const f = a.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = 0.8;
+    const g = a.createGain(); const t = a.currentTime;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t + dur);
+  }
+  function tone(f0, f1, dur, vol, type = "sine", delay = 0) {
+    const a = audio(); if (!a || muted) return;
+    const o = a.createOscillator(); o.type = type;
+    const g = a.createGain(); const t = a.currentTime + delay;
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    dip()   { noise(0.22, "bandpass", 900, 0.25); },
+    lift()  { noise(0.3, "bandpass", 1400, 0.3); tone(500, 900, 0.12, 0.06); },
+    plop()  { tone(700, 220, 0.14, 0.22); noise(0.12, "lowpass", 1200, 0.15); },
+    tear()  { noise(0.18, "highpass", 2500, 0.35); noise(0.3, "bandpass", 600, 0.25); },
+    rare()  { [880, 1175, 1568].forEach((f, i) => tone(f, f, 0.18, 0.08, "triangle", i * 0.07)); },
+    end()   { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.25, 0.08, "triangle", i * 0.12)); },
+  };
+
+  // ---------- 画面 ----------
+  const $ = id => document.getElementById(id);
+  const titleEl = $("title"), gameEl = $("game"), resultEl = $("result");
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  const muteBtn = $("muteBtn");
+  function syncMute() { muteBtn.textContent = muted ? "🔇" : "🔊"; muteBtn.setAttribute("aria-label", muted ? "音を出す" : "音を切る"); }
+  syncMute();
+  muteBtn.addEventListener("click", () => { muted = !muted; store.set("sukui_muted", muted); syncMute(); });
+
+  function showBest() {
+    const b = store.get("sukui_best", 0);
+    $("bestText").textContent = b ? `ベスト ${b}点` : "";
+  }
+  showBest();
+
+  // ---------- 座標変換（縦画面では水槽を90度回して表示） ----------
+  let W = 0, H = 0, DPR = 1, M = new DOMMatrix(), MI = new DOMMatrix(), portrait = false;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    portrait = H > W * 1.1;
+    const top = $("hud").offsetHeight + 6; // HUD のぶん下げる
+    const aw = W, ah = H - top;
+    let s, m = new DOMMatrix();
+    if (portrait) {
+      s = Math.min(ah / WORLD_W, aw / WORLD_H) * 1.06;
+      m = m.translate(W / 2, top + ah / 2).rotate(90).scale(s).translate(-WORLD_W / 2, -WORLD_H / 2);
+    } else {
+      s = Math.min(aw / WORLD_W, ah / WORLD_H) * 1.04;
+      m = m.translate(W / 2, top + ah / 2).scale(s).translate(-WORLD_W / 2, -WORLD_H / 2);
+    }
+    M = m; MI = m.inverse();
+  }
+  window.addEventListener("resize", () => { if (!gameEl.hidden) resize(); });
+  const toWorld = (sx, sy) => { const p = MI.transformPoint(new DOMPoint(sx, sy)); return { x: p.x, y: p.y }; };
+  const toScreen = (x, y) => { const p = M.transformPoint(new DOMPoint(x, y)); return { x: p.x, y: p.y }; };
+
+  // ---------- ユーティリティ ----------
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const wrap = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+  const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
+  const inWater = (x, y) => x > WATER.x0 - 20 && x < WATER.x1 + 20 && y > WATER.y0 - 20 && y < WATER.y1 + 20;
+
+  // ---------- 状態 ----------
+  let S = null, raf = 0, last = 0;
+
+  function pickType(allowGold) {
+    const r = Math.random();
+    if (allowGold && r < 0.07) return "gold";
+    if (r < 0.48) return "red";
+    if (r < 0.7) return "sarasa";
+    if (r < 0.86) return "ryukin";
+    return "black";
+  }
+
+  function makeFish(type, x, y) {
+    const T = TYPES[type];
+    return {
+      type, T,
+      x: x ?? rand(WATER.x0 + 60, WATER.x1 - 200), y: y ?? rand(WATER.y0 + 60, WATER.y1 - 60),
+      a: rand(-Math.PI, Math.PI), target: 0, v: T.speed * 0.6, mult: 1,
+      turnT: rand(0.5, 2), phase: rand(0, 6), flee: 0, bend: 0, fade: 1,
+    };
+  }
+
+  function newPoi() {
+    return { dur: 100, wet: 0, broken: false, holes: [], nextHole: 0 };
+  }
+
+  function startGame() {
+    audio();
+    titleEl.hidden = true; resultEl.hidden = true; gameEl.hidden = false;
+    resize();
+    const fish = [];
+    const start = ["red","red","red","red","red","red","sarasa","sarasa","sarasa","ryukin","ryukin","black","black"];
+    if (Math.random() < 0.75) start.push("gold");
+    for (const t of start) {
+      let f; do { f = makeFish(t); } while (dist(f.x, f.y, BOWL.x, BOWL.y) < BOWL.r + 80);
+      fish.push(f);
+    }
+    S = {
+      t: GAME_TIME, score: 0, caught: Object.fromEntries(ORDER.map(t => [t, 0])),
+      fish, carried: [], bowlFish: [], ripples: [], drops: [], floats: [], sparkles: [],
+      poiLeft: POI_COUNT, poi: newPoi(), nextPoiT: 0, respawn: [],
+      px: WATER.x0 + 300, py: (WATER.y0 + WATER.y1) / 2, tx: WATER.x0 + 300, ty: (WATER.y0 + WATER.y1) / 2,
+      pspeed: 0, down: false, wantDown: false, heldT: 0, pointerSeen: false,
+      ended: false, endT: 0, hintT: 6,
+    };
+    $("hint").style.opacity = 1;
+    updateHud(true);
+    last = performance.now();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  }
+
+  // ---------- 入力 ----------
+  function pointerPos(e) {
+    const r = cv.getBoundingClientRect();
+    const lift = e.pointerType === "touch" ? 56 : 0; // 指でポイが隠れないよう少し上に
+    return toWorld(e.clientX - r.left, e.clientY - r.top - lift);
+  }
+  cv.addEventListener("pointerdown", e => {
+    if (!S || S.ended) return;
+    audio();
+    cv.setPointerCapture?.(e.pointerId);
+    const p = pointerPos(e);
+    S.tx = p.x; S.ty = p.y; S.wantDown = true; S.heldT = 0; S.pointerSeen = true;
+    e.preventDefault();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!S) return;
+    const p = pointerPos(e);
+    S.tx = p.x; S.ty = p.y; S.pointerSeen = true;
+  });
+  const up = () => { if (S) S.wantDown = false; };
+  cv.addEventListener("pointerup", up);
+  cv.addEventListener("pointercancel", up);
+  cv.addEventListener("contextmenu", e => e.preventDefault());
+
+  // ---------- ゲームの動き ----------
+  function ripple(x, y, big = 1) { S.ripples.push({ x, y, r: 8, max: 60 * big, life: 1 }); }
+  function splash(x, y, n = 10) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, Math.PI * 2), sp = rand(80, 260);
+      S.drops.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.35, 0.6), r: rand(2, 4.5) });
+    }
+  }
+  function floatText(x, y, text, color = "#FFF3DA", size = 26) { S.floats.push({ x, y, text, color, size, life: 1.2 }); }
+
+  function scareAround(x, y, radius, amount) {
+    for (const f of S.fish) {
+      const d = dist(f.x, f.y, x, y);
+      if (d < radius) {
+        f.flee = Math.max(f.flee, amount * (1 - d / radius) * f.T.scare);
+        f.target = Math.atan2(f.y - y, f.x - x) + rand(-0.4, 0.4);
+      }
+    }
+  }
+
+  function submerge() {
+    S.down = true;
+    sfx.dip();
+    ripple(S.px, S.py, 1.4);
+    scareAround(S.px, S.py, 170, 0.6);
+    // 運んでいた金魚は水に戻る
+    if (S.carried.length) { releaseCarried(); }
+  }
+
+  function lift() {
+    S.down = false;
+    const P = S.poi;
+    sfx.lift();
+    ripple(S.px, S.py, 1.2);
+    splash(S.px, S.py, 8);
+    if (P.broken) return;
+    const near = S.fish
+      .map(f => ({ f, d: dist(f.x, f.y, S.px, S.py) }))
+      .filter(o => o.d < POI_R * 0.85)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 3);
+    let caughtAny = false;
+    for (const { f } of near) {
+      const escape = 0.08 + f.flee * 0.45 * f.T.scare + (S.pspeed > 260 ? 0.25 : 0);
+      if (Math.random() < escape) {
+        f.flee = 1; f.target = f.a + rand(-1, 1);
+        continue;
+      }
+      S.fish.splice(S.fish.indexOf(f), 1);
+      S.carried.push({ f, jx: rand(-POI_R * 0.35, POI_R * 0.35), jy: rand(-POI_R * 0.35, POI_R * 0.35), ang: f.a, wig: 0 });
+      damage(f.T.weight * (6 + P.wet * 12));
+      caughtAny = true;
+      if (P.broken) return;
+    }
+    if (!caughtAny && near.length) floatText(S.px, S.py - 40, "にげられた…", "#BFE3FF", 22);
+  }
+
+  function releaseCarried() {
+    for (const c of S.carried) {
+      const f = c.f;
+      f.x = clamp(S.px + c.jx, WATER.x0, WATER.x1); f.y = clamp(S.py + c.jy, WATER.y0, WATER.y1);
+      f.flee = 1; f.target = rand(-Math.PI, Math.PI);
+      S.fish.push(f);
+      ripple(f.x, f.y, 0.8);
+    }
+    if (S.carried.length) splash(S.px, S.py, 12);
+    S.carried = [];
+  }
+
+  function damage(amount) {
+    const P = S.poi; if (P.broken) return;
+    P.dur -= amount;
+    // 弱るほど穴があく
+    const marks = [70, 48, 28, 12];
+    while (P.nextHole < marks.length && P.dur < marks[P.nextHole]) {
+      const k = P.nextHole++;
+      const a = rand(0, Math.PI * 2), rr = rand(0, POI_R * 0.55);
+      P.holes.push(makeHole(Math.cos(a) * rr, Math.sin(a) * rr, POI_R * (0.07 + k * 0.045)));
+    }
+    if (P.dur <= 0) breakPoi();
+  }
+
+  function makeHole(x, y, r) {
+    const pts = [], n = 11;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, rr = r * rand(0.6, 1.25);
+      pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]);
+    }
+    return pts;
+  }
+
+  function breakPoi() {
+    const P = S.poi;
+    P.dur = 0; P.broken = true;
+    P.holes.push(makeHole(rand(-8, 8), rand(-8, 8), POI_R * 0.72));
+    sfx.tear();
+    floatText(S.px, S.py - 50, "やぶれた！", "#FF8A7A", 30);
+    releaseCarried();
+    S.poiLeft--;
+    S.nextPoiT = 1.1;
+  }
+
+  function dropToBowl() {
+    let gained = 0, rare = false;
+    for (const c of S.carried) {
+      const t = c.f.type;
+      gained += TYPES[t].pts; S.caught[t]++;
+      if (t === "gold") rare = true;
+      S.bowlFish.push({ type: t, a: rand(0, 6.28), r: rand(10, BOWL.r * 0.5), sp: rand(0.5, 1.1) * (Math.random() < 0.5 ? -1 : 1), phase: rand(0, 6) });
+      S.respawn.push(rand(2.5, 5));
+    }
+    const n = S.carried.length;
+    if (n >= 2) gained = Math.round(gained * (n === 2 ? 1.2 : 1.5));
+    S.score += gained;
+    S.carried = [];
+    sfx.plop(); if (rare) sfx.rare();
+    ripple(BOWL.x, BOWL.y, 0.9);
+    floatText(BOWL.x, BOWL.y - 70, (n >= 2 ? `${n}匹いっぺん！ ` : "") + "+" + gained, rare ? "#FFD45A" : "#FFF3DA", n >= 2 ? 28 : 30);
+    updateHud(true);
+  }
+
+  function updateFish(f, dt) {
+    const T = f.T;
+    f.turnT -= dt;
+    if (f.turnT <= 0) {
+      f.target = f.a + rand(-1.3, 1.3);
+      f.turnT = rand(0.8, 2.8);
+      f.mult = Math.random() < 0.2 ? rand(0.15, 0.4) : rand(0.7, 1.25);
+    }
+    // 壁をよける
+    const m = 70;
+    if (f.x < WATER.x0 + m || f.x > WATER.x1 - m || f.y < WATER.y0 + m || f.y > WATER.y1 - m) {
+      const cx = (WATER.x0 + WATER.x1) / 2, cy = (WATER.y0 + WATER.y1) / 2;
+      f.target = Math.atan2(cy - f.y, cx - f.x) + rand(-0.5, 0.5);
+    }
+    // お椀をよける
+    if (dist(f.x, f.y, BOWL.x, BOWL.y) < BOWL.r + 55) f.target = Math.atan2(f.y - BOWL.y, f.x - BOWL.x);
+    // ポイをこわがる
+    if (S.down && !S.poi.broken) {
+      const d = dist(f.x, f.y, S.px, S.py);
+      if (d < 165) {
+        const fear = (S.pspeed > 170 ? 0.9 : S.pspeed > 60 ? 0.3 : 0.06) * (1 - d / 165) * T.scare;
+        if (fear > f.flee) f.flee = fear;
+        if (f.flee > 0.25) f.target = Math.atan2(f.y - S.py, f.x - S.px) + rand(-0.3, 0.3);
+      }
+    }
+    f.flee = Math.max(0, f.flee - dt * 0.55);
+    const diff = wrap(f.target - f.a);
+    const rate = 1.5 + f.flee * 4.5;
+    const turn = clamp(diff, -rate * dt, rate * dt);
+    f.a = wrap(f.a + turn);
+    f.bend += ((turn / Math.max(dt, 1e-3)) * 0.18 - f.bend) * Math.min(1, dt * 6);
+    const want = T.speed * f.mult * (1 + f.flee * 2.4);
+    f.v += (want - f.v) * Math.min(1, dt * 2.5);
+    f.x += Math.cos(f.a) * f.v * dt; f.y += Math.sin(f.a) * f.v * dt;
+    f.x = clamp(f.x, WATER.x0, WATER.x1); f.y = clamp(f.y, WATER.y0, WATER.y1);
+    f.phase += dt * (3.5 + f.v * 0.07);
+    if (f.type === "gold" && Math.random() < dt * 3) S.sparkles.push({ x: f.x + rand(-30, 30), y: f.y + rand(-30, 30), life: 0.8, s: rand(5, 10) });
+  }
+
+  function update(dt) {
+    if (S.ended) { S.endT -= dt; return; }
+    S.t -= dt;
+    if (S.hintT > 0) { S.hintT -= dt; if (S.hintT <= 0) $("hint").style.opacity = 0; }
+
+    // ポイの移動
+    const k = S.down ? 9 : 18;
+    const ox = S.px, oy = S.py;
+    S.px += (S.tx - S.px) * Math.min(1, dt * k);
+    S.py += (S.ty - S.py) * Math.min(1, dt * k);
+    const sp = dist(ox, oy, S.px, S.py) / Math.max(dt, 1e-3);
+    S.pspeed += (sp - S.pspeed) * Math.min(1, dt * 10);
+
+    const P = S.poi;
+    const overBowl = dist(S.px, S.py, BOWL.x, BOWL.y) < BOWL.r * 0.95;
+
+    if (!P.broken) {
+      if (S.wantDown) S.heldT += dt;
+      if (S.wantDown && !S.down && !overBowl && inWater(S.px, S.py) && (dist(S.px, S.py, S.tx, S.ty) < 30 || S.heldT > 0.15)) submerge();
+      if (!S.wantDown && S.down) lift();
+      if (S.down) {
+        damage(dt * (0.55 + Math.max(0, S.pspeed - 140) * 0.017));
+        P.wet = Math.min(1, P.wet + dt * 0.11);
+        if (S.pspeed > 120 && Math.random() < dt * 8) ripple(S.px + rand(-30, 30), S.py + rand(-30, 30), 0.5);
+      } else if (S.carried.length) {
+        const wsum = S.carried.reduce((s, c) => s + c.f.T.weight, 0);
+        damage(dt * wsum * (2.2 + P.wet * 3.5));
+        for (const c of S.carried) {
+          c.wig = Math.max(0, c.wig - dt * 3);
+          if (Math.random() < dt * 0.9) { c.wig = 1; damage(c.f.T.weight * 2.5); if (P.broken) break; }
+        }
+        if (!P.broken && overBowl) dropToBowl();
+      }
+    } else if (S.down && !S.wantDown) {
+      S.down = false;
+    }
+
+    // 次のポイ
+    if (P.broken && S.nextPoiT > 0) {
+      S.nextPoiT -= dt;
+      if (S.nextPoiT <= 0) {
+        if (S.poiLeft > 0) { S.poi = newPoi(); S.down = false; }
+        else return endGame();
+      }
+    }
+
+    for (const f of S.fish) updateFish(f, dt);
+
+    // 補充
+    for (let i = S.respawn.length - 1; i >= 0; i--) {
+      S.respawn[i] -= dt;
+      if (S.respawn[i] <= 0) {
+        S.respawn.splice(i, 1);
+        const hasGold = S.fish.some(f => f.type === "gold");
+        const f = makeFish(pickType(!hasGold), WATER.x0 + 10, rand(WATER.y0 + 60, WATER.y1 - 60));
+        f.a = 0; f.target = rand(-0.5, 0.5);
+        S.fish.push(f);
+      }
+    }
+
+    for (const b of S.bowlFish) { b.a += b.sp * dt; b.phase += dt * 6; }
+    for (const r of S.ripples) { r.r += dt * 90; r.life -= dt * 1.4; }
+    S.ripples = S.ripples.filter(r => r.life > 0);
+    for (const d of S.drops) { d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= 0.9; d.vy *= 0.9; d.life -= dt; }
+    S.drops = S.drops.filter(d => d.life > 0);
+    for (const t of S.floats) { t.y -= dt * 40; t.life -= dt; }
+    S.floats = S.floats.filter(t => t.life > 0);
+    for (const s of S.sparkles) s.life -= dt;
+    S.sparkles = S.sparkles.filter(s => s.life > 0);
+
+    if (S.t <= 0) { S.t = 0; endGame(); }
+    updateHud();
+  }
+
+  // ---------- 描画 ----------
+  const paperCv = document.createElement("canvas");
+  const paperCtx = paperCv.getContext("2d");
+
+  function drawFish(f, x, y, ang, scale, alpha, wiggleAmp) {
+    const im = IMG[f.type]; if (!im) return;
+    const len = f.T.len * scale, w = len * im.width / im.height;
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2);
+    ctx.globalAlpha = alpha;
+    const N = 14, sh = im.height / N, dh = len / N;
+    for (let k = 0; k < N; k++) {
+      const t = k / (N - 1);
+      const off = (Math.sin(f.phase - t * 2.4) * wiggleAmp * Math.pow(t, 1.5) - f.bend * 26 * t * t) * scale;
+      ctx.drawImage(im, 0, k * sh, im.width, sh + 1, -w / 2 + off, -len / 2 + k * dh, w, dh + 0.6);
+    }
+    ctx.restore();
+  }
+
+  function drawShadow(f) {
+    const im = IMG[f.type + "_shadow"]; if (!im) return;
+    const len = f.T.len * 0.96, w = len * im.width / im.height;
+    ctx.save();
+    ctx.translate(f.x + 10, f.y + 14); ctx.rotate(f.a + Math.PI / 2);
+    ctx.globalAlpha = 0.22;
+    ctx.drawImage(im, -w / 2, -len / 2, w, len);
+    ctx.restore();
+  }
+
+  function drawPaper(P, alpha, tint) {
+    const R = POI_R, size = Math.ceil(R * 2 + 4);
+    if (paperCv.width !== size) { paperCv.width = size; paperCv.height = size; }
+    const g = paperCtx;
+    g.globalCompositeOperation = "source-over";
+    g.clearRect(0, 0, size, size);
+    g.save(); g.translate(size / 2, size / 2);
+    const grd = g.createRadialGradient(-R * 0.3, -R * 0.3, R * 0.1, 0, 0, R);
+    grd.addColorStop(0, tint[0]); grd.addColorStop(1, tint[1]);
+    g.fillStyle = grd;
+    g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill();
+    // 紙の繊維
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1;
+    for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(0, 0, R * (0.2 + i * 0.13), i, i + 1.2); g.stroke(); }
+    // 穴
+    g.globalCompositeOperation = "destination-out";
+    for (const h of P.holes) {
+      g.beginPath(); h.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill();
+    }
+    g.globalCompositeOperation = "source-over";
+    g.strokeStyle = "rgba(220,225,230,.9)"; g.lineWidth = 1.5;
+    for (const h of P.holes) {
+      g.beginPath(); h.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke();
+    }
+    g.restore();
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.drawImage(paperCv, -size / 2, -size / 2);
+    ctx.restore();
+  }
+
+  function drawPoi(lifted) {
+    const P = S.poi, im = IMG.poi;
+    const sc = lifted ? 1.06 : 1;
+    const rot = portrait ? -Math.PI / 2 : 0;
+    const k = (POI_R / 125) * sc;
+    if (lifted) { // 水面に落ちる影
+      ctx.save(); ctx.translate(S.px + 14, S.py + 20); ctx.rotate(rot); ctx.globalAlpha = 0.18;
+      ctx.fillStyle = "#06202E"; ctx.beginPath(); ctx.arc(0, 0, POI_R * 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-10 * k, POI_R, 22 * k, 150 * k);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(S.px, S.py); ctx.rotate(rot); ctx.scale(sc, sc);
+    const w = P.wet;
+    if (lifted) drawPaper(P, 0.9, [`rgba(255,255,255,${0.95 - w * 0.25})`, `rgba(${226 - w * 30},${232 - w * 20},${238 - w * 10},${0.9 - w * 0.2})`]);
+    else drawPaper(P, 0.42, ["rgba(240,248,255,.9)", "rgba(200,225,240,.7)"]);
+    ctx.restore();
+    if (im) {
+      ctx.save(); ctx.translate(S.px, S.py); ctx.rotate(rot);
+      ctx.globalAlpha = lifted ? 1 : 0.88;
+      ctx.drawImage(im, -150 * k, -150 * k, im.width * k, im.height * k);
+      ctx.restore();
+    }
+  }
+
+  function drawBowl() {
+    const im = IMG.bowl;
+    ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = "#06202E";
+    ctx.beginPath(); ctx.arc(BOWL.x + 8, BOWL.y + 12, BOWL.r * 1.05, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    if (im) { const s = BOWL.r * 2.2; ctx.drawImage(im, BOWL.x - s / 2, BOWL.y - s / 2, s, s); }
+    const shown = S.bowlFish.slice(-10);
+    for (const b of shown) {
+      const x = BOWL.x + Math.cos(b.a) * b.r, y = BOWL.y + Math.sin(b.a) * b.r;
+      const heading = b.a + (b.sp > 0 ? Math.PI / 2 : -Math.PI / 2);
+      drawFish({ type: b.type, T: TYPES[b.type], phase: b.phase, bend: 0 }, x, y, heading, 0.42, 1, 8);
+    }
+    if (S.carried.length && !S.down) { // お椀を光らせて誘導
+      const pulse = 0.5 + Math.sin(performance.now() / 180) * 0.5;
+      ctx.save(); ctx.strokeStyle = `rgba(255,210,110,${0.35 + pulse * 0.5})`; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(BOWL.x, BOWL.y, BOWL.r * 1.12 + pulse * 6, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+  }
+
+  function star(x, y, s, a) {
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = "#FFF6C8"; ctx.translate(x, y);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const r = i % 2 ? s * 0.25 : s; const an = i * Math.PI / 4; ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r); }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+
+  function draw() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = "#231B19"; ctx.fillRect(0, 0, W, H);
+    ctx.setTransform(new DOMMatrix([DPR, 0, 0, DPR, 0, 0]).multiply(M));
+    if (IMG.tank) ctx.drawImage(IMG.tank, 0, 0, WORLD_W, WORLD_H);
+
+    const now = performance.now() / 1000;
+    if (S.down) drawPoi(false);           // 水中のポイは金魚の下
+    for (const f of S.fish) drawShadow(f);
+    for (const f of S.fish) drawFish(f, f.x, f.y, f.a, 1, 1, 9 + f.v * 0.04);
+    for (const s of S.sparkles) star(s.x, s.y, s.s, Math.sin(s.life / 0.8 * Math.PI));
+    drawBowl();
+
+    for (const r of S.ripples) {
+      ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${r.life * 0.55})`; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * 0.85, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+
+    if (!S.down && (S.pointerSeen || S.poi.broken)) {
+      drawPoi(true);
+      for (const c of S.carried) {   // ポイの上でぴちぴち
+        const j = c.wig * 6;
+        const x = S.px + c.jx + rand(-j, j), y = S.py + c.jy + rand(-j, j);
+        c.f.phase += 0.35;
+        drawFish(c.f, x, y, c.ang + Math.sin(now * 9 + c.jx) * 0.25 * (0.4 + c.wig), 0.95, 1, 14);
+      }
+    }
+
+    for (const d of S.drops) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, d.life * 2); ctx.fillStyle = "#E8F7FF";
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+
+    // 文字は画面の向きのまま描く
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    for (const t of S.floats) {
+      const p = toScreen(t.x, t.y);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, t.life * 1.6);
+      ctx.font = `900 ${t.size * Math.min(1, W / 700) + 6}px "Zen Maru Gothic", sans-serif`;
+      ctx.textAlign = "center"; ctx.lineJoin = "round";
+      ctx.lineWidth = 6; ctx.strokeStyle = "rgba(30,12,8,.85)"; ctx.strokeText(t.text, p.x, p.y);
+      ctx.fillStyle = t.color; ctx.fillText(t.text, p.x, p.y);
+      ctx.restore();
+    }
+  }
+
+  // ---------- HUD ----------
+  let lastHud = "";
+  function updateHud(force) {
+    const P = S.poi;
+    const key = `${S.score}|${Math.ceil(S.t)}|${Math.round(P.dur)}|${S.poiLeft}`;
+    if (!force && key === lastHud) return;
+    lastHud = key;
+    $("scoreText").textContent = S.score;
+    $("timeText").textContent = Math.ceil(S.t);
+    const icons = $("poiIcons").children;
+    for (let i = 0; i < icons.length; i++) icons[i].classList.toggle("used", i >= S.poiLeft);
+    const bar = $("durBar");
+    const d = Math.max(0, P.dur);
+    bar.style.width = d + "%";
+    bar.style.backgroundColor = d > 55 ? "var(--good)" : d > 25 ? "var(--warn)" : "var(--bad)";
+  }
+
+  // ---------- ループ ----------
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!S) return;
+    update(dt);
+    if (!gameEl.hidden) draw();
+    if (!S.ended || S.endT > 0) raf = requestAnimationFrame(loop);
+  }
+
+  // ---------- 終了 ----------
+  function rankOf(s) {
+    if (s >= 700) return "金魚すくい名人";
+    if (s >= 400) return "すくいの達人";
+    if (s >= 180) return "夜店の常連";
+    if (s >= 60) return "すくい見習い";
+    return "はじめての夏祭り";
+  }
+  function endGame() {
+    if (S.ended) return;
+    S.ended = true; S.endT = 0.6;
+    releaseCarried();
+    sfx.end();
+    const best = store.get("sukui_best", 0);
+    const isBest = S.score > best;
+    if (isBest) store.set("sukui_best", S.score);
+    $("finalScore").textContent = S.score;
+    $("rankText").textContent = rankOf(S.score);
+    $("newBest").hidden = !isBest || S.score === 0;
+    const box = $("catches"); box.innerHTML = "";
+    for (const t of ORDER) {
+      const d = document.createElement("div");
+      if (!S.caught[t]) d.className = "none";
+      d.innerHTML = `<img src="assets/sukui/${TYPES[t].img}" alt=""><span></span>`;
+      d.querySelector("span").textContent = `${TYPES[t].name} ×${S.caught[t]}`;
+      box.appendChild(d);
+    }
+    setTimeout(() => { resultEl.hidden = false; $("againBtn").focus(); }, 500);
+  }
+
+  function toTitle() {
+    cancelAnimationFrame(raf); S = null;
+    gameEl.hidden = true; resultEl.hidden = true; titleEl.hidden = false;
+    showBest();
+  }
+
+  $("startBtn").addEventListener("click", () => loading.then(startGame));
+  $("againBtn").addEventListener("click", startGame);
+  $("toTitleBtn").addEventListener("click", toTitle);
+  $("quitBtn").addEventListener("click", () => { if (S && !S.ended) endGame(); });
+})();
+</script>
+</body>
+</html>
