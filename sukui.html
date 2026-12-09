@@ -304,6 +304,7 @@
         noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.6, actx.sampleRate);
         const d = noiseBuf.getChannelData(0);
         for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        loadSounds();
       } catch { actx = null; }
     }
     if (actx && actx.state === "suspended") actx.resume();
@@ -326,7 +327,49 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
   }
-  const sfx = {
+  // 録音した効果音（assets/sukui/sfx）。読み込めるまでは下の合成音で代わりに鳴らす
+  const SND = {}, SND_NAMES = ["dip", "lift", "plop", "tear", "rare", "end", "ambience"];
+  const SND_VOL = { dip: 0.7, lift: 0.7, plop: 0.8, tear: 0.8, rare: 0.7, end: 0.8, ambience: 0.55 };
+  function loadSounds() {
+    for (const n of SND_NAMES) {
+      fetch("assets/sukui/sfx/" + n + ".mp3")
+        .then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(b => new Promise((ok, ng) => actx.decodeAudioData(b, ok, ng)))
+        .then(buf => { SND[n] = buf; if (n === "ambience" && ambWanted) startAmbience(); })
+        .catch(() => {});
+    }
+  }
+  function play(n) {
+    const a = audio(); if (!a || muted || !SND[n]) return false;
+    const s = a.createBufferSource(); s.buffer = SND[n];
+    const g = a.createGain(); g.gain.value = SND_VOL[n];
+    s.connect(g).connect(a.destination); s.start();
+    return true;
+  }
+  // 夏祭りの環境音（ループ）。ミュート中は音量 0 で回しておく
+  let amb = null, ambWanted = false;
+  function startAmbience() {
+    ambWanted = true;
+    const a = audio(); if (!a || amb || !SND.ambience) return;
+    const s = a.createBufferSource(); s.buffer = SND.ambience; s.loop = true;
+    const g = a.createGain(); const t = a.currentTime;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(muted ? 0 : SND_VOL.ambience, t + 1.5);
+    s.connect(g).connect(a.destination); s.start();
+    amb = { s, g };
+  }
+  function stopAmbience() {
+    ambWanted = false;
+    if (!amb) return;
+    const t = actx.currentTime, { s, g } = amb; amb = null;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.8);
+    s.stop(t + 0.85);
+  }
+  function syncAmbience() {
+    if (!amb) return;
+    const t = actx.currentTime;
+    amb.g.gain.cancelScheduledValues(t); amb.g.gain.setTargetAtTime(muted ? 0 : SND_VOL.ambience, t, 0.15);
+  }
+  const synth = {
     dip()   { noise(0.22, "bandpass", 900, 0.25); },
     lift()  { noise(0.3, "bandpass", 1400, 0.3); tone(500, 900, 0.12, 0.06); },
     plop()  { tone(700, 220, 0.14, 0.22); noise(0.12, "lowpass", 1200, 0.15); },
@@ -334,6 +377,7 @@
     rare()  { [880, 1175, 1568].forEach((f, i) => tone(f, f, 0.18, 0.08, "triangle", i * 0.07)); },
     end()   { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.25, 0.08, "triangle", i * 0.12)); },
   };
+  const sfx = Object.fromEntries(Object.keys(synth).map(n => [n, () => { if (!play(n)) synth[n](); }]));
 
   // ---------- 画面 ----------
   const $ = id => document.getElementById(id);
@@ -342,7 +386,7 @@
   const muteBtn = $("muteBtn");
   function syncMute() { muteBtn.textContent = muted ? "🔇" : "🔊"; muteBtn.setAttribute("aria-label", muted ? "音を出す" : "音を切る"); }
   syncMute();
-  muteBtn.addEventListener("click", () => { muted = !muted; store.set("sukui_muted", muted); syncMute(); });
+  muteBtn.addEventListener("click", () => { muted = !muted; store.set("sukui_muted", muted); syncMute(); syncAmbience(); });
 
   function showBest() {
     const b = store.get("sukui_best", 0);
@@ -408,6 +452,7 @@
 
   function startGame() {
     audio();
+    startAmbience();
     titleEl.hidden = true; resultEl.hidden = true; gameEl.hidden = false;
     resize();
     const fish = [];
@@ -904,6 +949,7 @@
 
   function toTitle() {
     cancelAnimationFrame(raf); S = null;
+    stopAmbience();
     gameEl.hidden = true; resultEl.hidden = true; titleEl.hidden = false;
     showBest();
   }
