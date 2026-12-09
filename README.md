@@ -1,6 +1,6 @@
 # 🎮 sakamoto241 のゲーム集
 
-ブラウザですぐ遊べる自作ゲーム集です（全26本）。インストール不要・登録不要で、スマホでも遊べます。
+ブラウザですぐ遊べる自作ゲーム集です（全24本）。インストール不要・登録不要で、スマホでも遊べます。
 
 **▶ 一覧ページ：https://sakamoto241.github.io/game/**
 
@@ -10,9 +10,7 @@
 |---|---|---|
 | <img src="screenshots/akatsuki.jpg" width="220"> | **[ワスレビ ―記憶を燃やす魔女―](https://sakamoto241.github.io/game/akatsuki.html)** | 記憶を燃やして戦う。燃やした言葉は、物語から消えていく。灯火と記憶をめぐる短編ダークファンタジー |
 | <img src="screenshots/tabi.jpg" width="220"> | **[ちいさな魔女の旅じたく](https://sakamoto241.github.io/game/tabi.html)** | おばあちゃんの移動工房を直す、小さな魔女と仲間の旅。料理と装備、会話を楽しむ自動戦闘RPG |
-| <img src="screenshots/tomori.jpg" width="220"> | **[勇者の剣、売りました。](https://sakamoto241.github.io/game/tomori/)** | 昨日300Gで売った剣が、今日1億Gに。夕食の代金を取り返す、買い戻し冒険RPG |
 | <img src="screenshots/yofuke.jpg" width="220"> | **[夜更けの魔女宿](https://sakamoto241.github.io/game/yofuke.html)** | 人間だけ泊めたはずなのに、朝には一人増えていた。客を調べて七晩の宿を守るゲーム |
-| <img src="screenshots/yoru.jpg" width="220"> | **[ヨルノトモダチ](https://sakamoto241.github.io/game/yoru.html)** | おやつで妖怪を仲間に。3体のチームを育てて、夜祭りの大妖怪に挑むRPG |
 | <img src="screenshots/utanokuni.jpg" width="220"> | **[うたのない国](https://sakamoto241.github.io/game/utanokuni/)** | 知っているはずの物語が、少しだけおかしい。絵本の森をタップで歩く童謡ファンタジー探索 |
 | <img src="screenshots/powa.jpg" width="220"> | **[ぽわぽわ探検隊](https://sakamoto241.github.io/game/powa.html)** | コンパスで探索して、属性バトルでぽわもんを捕まえて育てる絵本風モンスター収集RPG |
 
